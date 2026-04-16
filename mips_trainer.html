@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIPS Mastery — COE 233 Training System</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0c10;
+  --bg2: #111318;
+  --bg3: #181c24;
+  --bg4: #1e2330;
+  --surface: #232a38;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --accent: #3b82f6;
+  --accent2: #6366f1;
+  --green: #22c55e;
+  --red: #ef4444;
+  --amber: #f59e0b;
+  --teal: #14b8a6;
+  --pink: #ec4899;
+  --text: #e8eaf0;
+  --text2: #8892a4;
+  --text3: #4a5568;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Sora', sans-serif;
+  --radius: 12px;
+  --radius-lg: 20px;
+}
+[data-theme="light"] {
+  --bg: #f0f2f7;
+  --bg2: #e8eaf0;
+  --bg3: #dde1ed;
+  --bg4: #d0d5e8;
+  --surface: #fff;
+  --border: rgba(0,0,0,0.07);
+  --border2: rgba(0,0,0,0.13);
+  --text: #0f1117;
+  --text2: #4a5568;
+  --text3: #9aa5b8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+  transition:background .3s,color .3s;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--surface);border-radius:2px}
+
+/* ── Layout ── */
+.app{display:flex;min-height:100vh}
+
+/* ── Sidebar ── */
+.sidebar{
+  width:260px;min-width:260px;
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  padding:24px 0;
+  position:sticky;top:0;height:100vh;
+  overflow-y:auto;
+  z-index:10;
+}
+.logo{
+  padding:0 20px 24px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:16px;
+}
+.logo-badge{
+  display:inline-block;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;font-size:10px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 8px;border-radius:4px;margin-bottom:8px;
+}
+.logo h1{font-size:18px;font-weight:700;color:var(--text);letter-spacing:-.3px}
+.logo p{font-size:11px;color:var(--text2);margin-top:3px}
+
+.nav-section{margin-bottom:4px}
+.nav-section-label{
+  font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text3);padding:8px 20px 4px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 20px;font-size:13px;font-weight:500;
+  color:var(--text2);cursor:pointer;border:none;background:none;
+  width:100%;text-align:left;transition:all .15s;
+  border-left:2px solid transparent;
+  position:relative;
+}
+.nav-item:hover{color:var(--text);background:var(--bg3)}
+.nav-item.active{
+  color:var(--accent);
+  border-left-color:var(--accent);
+  background:rgba(59,130,246,0.08);
+}
+.nav-item .icon{font-size:15px;width:20px;text-align:center}
+.nav-badge{
+  margin-left:auto;font-size:9px;font-weight:700;
+  padding:2px 6px;border-radius:99px;
+  background:var(--accent);color:#fff;
+}
+.nav-badge.green{background:var(--green)}
+.nav-badge.amber{background:var(--amber);color:#000}
+
+.sidebar-footer{
+  margin-top:auto;padding:16px 20px 0;
+  border-top:1px solid var(--border);
+}
+.progress-bar-wrap{margin-bottom:12px}
+.progress-label{font-size:11px;color:var(--text2);margin-bottom:6px;display:flex;justify-content:space-between}
+.progress-track{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--teal));border-radius:2px;transition:width .5s}
+.theme-toggle{
+  display:flex;align-items:center;gap:8px;
+  font-size:12px;color:var(--text2);cursor:pointer;
+  background:none;border:1px solid var(--border);
+  border-radius:8px;padding:7px 12px;width:100%;
+  transition:all .15s;
+}
+.theme-toggle:hover{border-color:var(--border2);color:var(--text)}
+
+/* ── Main ── */
+.main{flex:1;overflow-y:auto;min-height:100vh}
+.page{display:none;animation:fadeUp .35s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Page Header ── */
+.page-header{
+  padding:40px 48px 32px;
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg,var(--bg2) 0%,transparent 100%);
+}
+.page-header h2{font-size:28px;font-weight:700;letter-spacing:-.5px;margin-bottom:6px}
+.page-header p{font-size:14px;color:var(--text2);max-width:600px;line-height:1.6}
+.page-body{padding:40px 48px}
+
+/* ── Cards ── */
+.card{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  padding:24px;
+  margin-bottom:20px;
+  transition:border-color .2s;
+}
+.card:hover{border-color:var(--border2)}
+.card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;gap:12px}
+.card-title{font-size:15px;font-weight:600;color:var(--text)}
+.card-sub{font-size:12px;color:var(--text2);margin-top:3px;line-height:1.5}
+
+/* ── Question Cards ── */
+.q-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:28px;margin-bottom:24px;
+}
+.q-number{
+  font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.q-number::after{content:'';flex:1;height:1px;background:var(--border)}
+.q-text{font-size:15px;font-weight:500;color:var(--text);line-height:1.7;margin-bottom:20px}
+.q-text code{
+  font-family:var(--mono);font-size:13px;
+  background:var(--bg4);padding:2px 6px;border-radius:4px;color:var(--teal);
+}
+.q-type-label{
+  font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  padding:3px 8px;border-radius:4px;
+}
+.type-mc{background:rgba(99,102,241,0.15);color:var(--accent2)}
+.type-code{background:rgba(20,184,166,0.15);color:var(--teal)}
+.type-short{background:rgba(245,158,11,0.15);color:var(--amber)}
+
+/* ── Options ── */
+.options{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.option{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:12px 16px;border-radius:var(--radius);
+  border:1px solid var(--border);background:var(--bg3);
+  cursor:pointer;transition:all .18s;font-size:14px;
+  color:var(--text2);
+}
+.option:hover{border-color:var(--accent);color:var(--text);background:rgba(59,130,246,0.06)}
+.option.selected{border-color:var(--accent);color:var(--text);background:rgba(59,130,246,0.1)}
+.option.correct{border-color:var(--green);background:rgba(34,197,94,0.08);color:var(--green)}
+.option.wrong{border-color:var(--red);background:rgba(239,68,68,0.08);color:var(--red)}
+.option.revealed{border-color:var(--green);background:rgba(34,197,94,0.05);color:var(--green)}
+.option-letter{
+  width:22px;height:22px;border-radius:6px;
+  background:var(--bg4);color:var(--text2);
+  font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;font-family:var(--mono);
+}
+.option.selected .option-letter{background:var(--accent);color:#fff}
+.option.correct .option-letter{background:var(--green);color:#fff}
+.option.wrong .option-letter{background:var(--red);color:#fff}
+
+/* ── Text input answers ── */
+.ans-input{
+  width:100%;font-family:var(--mono);font-size:13px;
+  padding:12px 14px;background:var(--bg3);
+  border:1px solid var(--border);border-radius:var(--radius);
+  color:var(--text);outline:none;resize:vertical;min-height:60px;
+  transition:border-color .15s;
+}
+.ans-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(59,130,246,.1)}
+.ans-input.correct{border-color:var(--green)}
+.ans-input.wrong{border-color:var(--red)}
+
+/* ── Code input ── */
+.code-editor{
+  font-family:var(--mono);font-size:13px;line-height:1.7;
+  padding:16px;background:#0d1117;
+  border:1px solid var(--border);border-radius:var(--radius);
+  color:#e6edf3;outline:none;resize:vertical;
+  min-height:100px;width:100%;
+  transition:border-color .15s;
+}
+.code-editor:focus{border-color:var(--accent)}
+.code-editor.correct{border-color:var(--green)}
+.code-editor.wrong{border-color:var(--red)}
+
+/* ── Buttons ── */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:9px 18px;border-radius:var(--radius);font-size:13px;font-weight:600;
+  cursor:pointer;border:none;transition:all .18s;font-family:var(--sans);
+}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#2563eb;transform:translateY(-1px)}
+.btn-secondary{background:var(--bg3);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--bg4);border-color:var(--border2)}
+.btn-green{background:var(--green);color:#fff}
+.btn-amber{background:var(--amber);color:#000}
+.btn-sm{padding:6px 12px;font-size:12px}
+
+/* ── Feedback box ── */
+.feedback-box{
+  border-radius:var(--radius);padding:16px 18px;
+  margin-top:16px;font-size:13px;line-height:1.7;
+  display:none;
+}
+.feedback-box.show{display:block}
+.feedback-box.correct{background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);color:var(--green)}
+.feedback-box.wrong{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);color:var(--red)}
+.feedback-box.hint{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);color:var(--amber)}
+.feedback-box.info{background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);color:var(--accent)}
+.feedback-box strong{font-weight:700}
+.feedback-box code{font-family:var(--mono);font-size:12px;background:rgba(0,0,0,0.2);padding:1px 5px;border-radius:3px}
+
+/* ── Score chip ── */
+.score-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;
+  background:var(--bg3);color:var(--text2);border:1px solid var(--border);
+}
+.score-chip.pass{background:rgba(34,197,94,0.1);color:var(--green);border-color:rgba(34,197,94,0.2)}
+
+/* ── Memory grid ── */
+.mem-grid-wrap{overflow-x:auto}
+.mem-grid{border-collapse:collapse;font-family:var(--mono);font-size:12px;width:100%}
+.mem-grid th{
+  padding:8px 12px;text-align:center;
+  background:var(--bg4);color:var(--text2);
+  font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  border:1px solid var(--border);
+}
+.mem-grid td{
+  border:1px solid var(--border);padding:0;
+}
+.mem-addr{
+  padding:8px 12px;background:var(--bg3);
+  color:var(--accent);font-size:11px;white-space:nowrap;
+  border-right:2px solid var(--border2);
+}
+.mem-cell{
+  width:52px;min-width:52px;height:42px;
+  text-align:center;background:var(--bg2);transition:all .15s;
+  cursor:pointer;position:relative;
+}
+.mem-cell input{
+  width:100%;height:100%;border:none;outline:none;
+  background:transparent;font-family:var(--mono);font-size:12px;
+  color:var(--text);text-align:center;cursor:pointer;
+}
+.mem-cell input:focus{background:rgba(59,130,246,0.1)}
+.mem-cell.filled{background:rgba(59,130,246,0.07)}
+.mem-cell.correct{background:rgba(34,197,94,0.1)!important}
+.mem-cell.wrong{background:rgba(239,68,68,0.1)!important}
+.mem-cell.highlight{background:rgba(245,158,11,0.1)!important}
+.mem-cell.padding-cell{background:rgba(99,102,241,0.06)}
+.mem-cell.padding-cell input{color:var(--text3)}
+
+/* ── Tag ── */
+.tag{
+  display:inline-block;font-size:10px;font-weight:700;
+  padding:2px 8px;border-radius:4px;letter-spacing:.04em;
+  text-transform:uppercase;
+}
+.tag-r{background:rgba(59,130,246,0.15);color:var(--accent)}
+.tag-i{background:rgba(236,72,153,0.15);color:var(--pink)}
+.tag-j{background:rgba(34,197,94,0.15);color:var(--green)}
+.tag-mem{background:rgba(245,158,11,0.15);color:var(--amber)}
+.tag-sys{background:rgba(20,184,166,0.15);color:var(--teal)}
+
+/* ── Divider ── */
+.divider{height:1px;background:var(--border);margin:24px 0}
+
+/* ── Grid layouts ── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+
+/* ── Progress overview ── */
+.stat-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:20px;text-align:center;
+}
+.stat-value{font-size:32px;font-weight:700;font-family:var(--mono);margin-bottom:4px}
+.stat-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.08em}
+
+/* ── Bit field vis ── */
+.bit-vis{display:flex;gap:2px;flex-wrap:nowrap;margin:12px 0}
+.bit-field{
+  display:flex;flex-direction:column;align-items:center;
+  border-radius:6px;padding:6px 4px 5px;
+}
+.bf-n{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.bf-b{font-size:8px;margin-top:1px;opacity:.7}
+.bf-v{font-size:10px;font-weight:700;font-family:var(--mono);margin-top:3px}
+.f-op{background:#1a1a2e}.f-op .bf-n,.f-op .bf-v{color:#818cf8}.f-op .bf-b{color:#818cf8}
+.f-rs{background:#0d2a1e}.f-rs .bf-n,.f-rs .bf-v{color:#34d399}.f-rs .bf-b{color:#34d399}
+.f-rt{background:#1e293b}.f-rt .bf-n,.f-rt .bf-v{color:#60a5fa}.f-rt .bf-b{color:#60a5fa}
+.f-rd{background:#2d1b00}.f-rd .bf-n,.f-rd .bf-v{color:#fbbf24}.f-rd .bf-b{color:#fbbf24}
+.f-sa{background:#2d0d0d}.f-sa .bf-n,.f-sa .bf-v{color:#f87171}.f-sa .bf-b{color:#f87171}
+.f-fn{background:#0d1a0d}.f-fn .bf-n,.f-fn .bf-v{color:#86efac}.f-fn .bf-b{color:#86efac}
+.f-im{background:#2d1a2d}.f-im .bf-n,.f-im .bf-v{color:#e879f9}.f-im .bf-b{color:#e879f9}
+
+/* ── Step through animation ── */
+.step-indicator{
+  display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap;
+}
+.step-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--bg4);transition:all .2s;
+}
+.step-dot.done{background:var(--green)}
+.step-dot.active{background:var(--accent);transform:scale(1.3)}
+
+/* ── Hint count ── */
+.hints-remaining{
+  font-size:11px;color:var(--text3);
+  display:flex;align-items:center;gap:4px;
+}
+
+/* ── Alert ── */
+.alert{
+  padding:12px 16px;border-radius:var(--radius);
+  font-size:13px;line-height:1.6;margin-bottom:16px;
+}
+.alert-info{background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);color:var(--accent)}
+.alert-warn{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);color:var(--amber)}
+
+/* ── Scenario box ── */
+.scenario{
+  background:var(--bg4);border-left:3px solid var(--teal);
+  border-radius:0 var(--radius) var(--radius) 0;
+  padding:14px 16px;margin-bottom:16px;
+  font-size:13px;color:var(--text2);line-height:1.6;
+}
+.scenario strong{color:var(--teal)}
+
+/* ── Code block ── */
+.code-block{
+  background:#0d1117;border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px;
+  font-family:var(--mono);font-size:12px;line-height:1.7;
+  color:#e6edf3;overflow-x:auto;
+}
+.code-block .kw{color:#ff7b72}
+.code-block .reg{color:#79c0ff}
+.code-block .num{color:#a5d6ff}
+.code-block .lbl{color:#7ee787}
+.code-block .cmt{color:#6e7681}
+
+/* ── Toast ── */
+#toast{
+  position:fixed;bottom:24px;right:24px;
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:var(--radius);padding:12px 18px;
+  font-size:13px;color:var(--text);
+  box-shadow:0 8px 32px rgba(0,0,0,.4);
+  transform:translateY(80px);opacity:0;
+  transition:all .3s cubic-bezier(.34,1.56,.64,1);
+  z-index:1000;max-width:320px;
+}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.success{border-color:rgba(34,197,94,.3);color:var(--green)}
+#toast.error{border-color:rgba(239,68,68,.3);color:var(--red)}
+
+/* ── Symbol table builder ── */
+.sym-section{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.sym-code{flex:1;min-width:260px}
+.sym-table-panel{flex:1;min-width:260px}
+.sym-table-panel table{width:100%;border-collapse:collapse;font-size:13px}
+.sym-table-panel th{
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--text2);padding:8px 12px;border-bottom:1px solid var(--border);text-align:left;
+}
+.sym-table-panel td{
+  padding:8px 12px;border-bottom:1px solid var(--border);
+  font-family:var(--mono);font-size:12px;
+}
+.sym-table-panel td:first-child{color:var(--green)}
+.sym-table-panel td:nth-child(2){color:var(--accent)}
+.sym-input{
+  font-family:var(--mono);font-size:12px;width:100%;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:6px;padding:5px 8px;color:var(--text);
+  outline:none;transition:border-color .15s;
+}
+.sym-input:focus{border-color:var(--accent)}
+.sym-input.correct{border-color:var(--green);background:rgba(34,197,94,0.06)}
+.sym-input.wrong{border-color:var(--red);background:rgba(239,68,68,0.06)}
+
+/* ── Dashboard welcome ── */
+.welcome-hero{
+  background:linear-gradient(135deg,rgba(59,130,246,.08),rgba(99,102,241,.05));
+  border:1px solid rgba(59,130,246,.15);
+  border-radius:var(--radius-lg);padding:32px;margin-bottom:28px;
+  position:relative;overflow:hidden;
+}
+.welcome-hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 80% 50%,rgba(99,102,241,.08),transparent 60%);
+}
+.welcome-hero h3{font-size:22px;font-weight:700;margin-bottom:8px;letter-spacing:-.3px}
+.welcome-hero p{font-size:13px;color:var(--text2);line-height:1.6;max-width:500px}
+
+.module-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.module-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:20px;
+  cursor:pointer;transition:all .2s;
+  position:relative;overflow:hidden;
+}
+.module-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.module-card::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:var(--grad);opacity:0;transition:opacity .2s;
+}
+.module-card:hover::after{opacity:1}
+.module-card[data-color="blue"]{--grad:linear-gradient(90deg,var(--accent),var(--accent2))}
+.module-card[data-color="teal"]{--grad:linear-gradient(90deg,var(--teal),var(--green))}
+.module-card[data-color="amber"]{--grad:linear-gradient(90deg,var(--amber),var(--pink))}
+.module-card[data-color="pink"]{--grad:linear-gradient(90deg,var(--pink),var(--accent2))}
+.mc-icon{font-size:28px;margin-bottom:12px}
+.mc-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px}
+.mc-desc{font-size:12px;color:var(--text2);line-height:1.5}
+.mc-count{
+  font-size:10px;font-weight:700;margin-top:12px;
+  color:var(--text3);text-transform:uppercase;letter-spacing:.08em;
+}
+
+/* ── Responsive ── */
+@media(max-width:768px){
+  .sidebar{width:60px;min-width:60px;padding:16px 0}
+  .logo,.nav-section-label,.nav-item span,.sidebar-footer,.logo-badge,.logo p{display:none}
+  .nav-item{padding:12px;justify-content:center}
+  .nav-item .icon{width:auto}
+  .page-header,.page-body{padding:24px}
+  .grid2,.grid3{grid-template-columns:1fr}
+  .sym-section{flex-direction:column}
+}
+</style>
+</head>
+<body data-theme="dark">
+
+<div id="toast"></div>
+
+<div class="app">
+  <!-- ── SIDEBAR ── -->
+  <nav class="sidebar">
+    <div class="logo">
+      <div class="logo-badge">COE 233</div>
+      <h1>MIPS Mastery</h1>
+      <p>Assembly Language Trainer</p>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Overview</div>
+      <button class="nav-item active" onclick="showPage('dashboard')">
+        <span class="icon">⊞</span>
+        <span>Dashboard</span>
+      </button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Conceptual</div>
+      <button class="nav-item" onclick="showPage('isa')">
+        <span class="icon">⬡</span>
+        <span>ISA & Architecture</span>
+        <span class="nav-badge">6</span>
+      </button>
+      <button class="nav-item" onclick="showPage('asm')">
+        <span class="icon">⌨</span>
+        <span>Assembly Language</span>
+        <span class="nav-badge">5</span>
+      </button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Practice</div>
+      <button class="nav-item" onclick="showPage('write')">
+        <span class="icon">✍</span>
+        <span>Write Instructions</span>
+        <span class="nav-badge amber">Hard</span>
+      </button>
+      <button class="nav-item" onclick="showPage('memory')">
+        <span class="icon">▦</span>
+        <span>Memory & Data</span>
+        <span class="nav-badge">4</span>
+      </button>
+      <button class="nav-item" onclick="showPage('syscall')">
+        <span class="icon">⚙</span>
+        <span>System Calls</span>
+        <span class="nav-badge">3</span>
+      </button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Tools</div>
+      <button class="nav-item" onclick="showPage('memviz')">
+        <span class="icon">◈</span>
+        <span>Memory Visualizer</span>
+        <span class="nav-badge green">Live</span>
+      </button>
+      <button class="nav-item" onclick="showPage('symtable')">
+        <span class="icon">◉</span>
+        <span>Symbol Table Lab</span>
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="progress-bar-wrap">
+        <div class="progress-label">
+          <span>Progress</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+      <button class="theme-toggle" onclick="toggleTheme()">
+        <span id="theme-icon">☀</span>
+        <span>Light Mode</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="main">
+
+    <!-- ════════════ DASHBOARD ════════════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h2>Welcome back, Engineer</h2>
+        <p>Your intelligent MIPS assembly training environment. Master the architecture, practice writing real instructions, and prepare for exams.</p>
+      </div>
+      <div class="page-body">
+
+        <div class="welcome-hero">
+          <h3>Where are you today?</h3>
+          <p>This system adapts to your understanding — not just your memory. Every question requires reasoning, not recall. Begin with ISA concepts or jump straight to writing instructions.</p>
+        </div>
+
+        <div class="grid3" style="margin-bottom:28px">
+          <div class="stat-card">
+            <div class="stat-value" id="stat-answered" style="color:var(--accent)">0</div>
+            <div class="stat-label">Questions Answered</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-correct" style="color:var(--green)">0</div>
+            <div class="stat-label">Correct</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-streak" style="color:var(--amber)">0</div>
+            <div class="stat-label">Current Streak</div>
+          </div>
+        </div>
+
+        <h3 style="font-size:15px;font-weight:600;margin-bottom:16px">Training Modules</h3>
+        <div class="module-cards">
+          <div class="module-card" data-color="blue" onclick="showPage('isa')">
+            <div class="mc-icon">⬡</div>
+            <div class="mc-title">ISA & Architecture</div>
+            <div class="mc-desc">Deep questions on RISC vs CISC, instruction formats, registers, and the MIPS pipeline model.</div>
+            <div class="mc-count">6 questions • Conceptual</div>
+          </div>
+          <div class="module-card" data-color="teal" onclick="showPage('asm')">
+            <div class="mc-icon">⌨</div>
+            <div class="mc-title">Assembly Fundamentals</div>
+            <div class="mc-desc">Labels, directives, segments, mnemonics — understand the structure before writing.</div>
+            <div class="mc-count">5 questions • Conceptual</div>
+          </div>
+          <div class="module-card" data-color="amber" onclick="showPage('write')">
+            <div class="mc-icon">✍</div>
+            <div class="mc-title">Write Instructions</div>
+            <div class="mc-desc">Scenario-driven: write real MIPS instructions for loops, memory access, arithmetic, and branching.</div>
+            <div class="mc-count">6 scenarios • Hard</div>
+          </div>
+          <div class="module-card" data-color="pink" onclick="showPage('memory')">
+            <div class="mc-icon">▦</div>
+            <div class="mc-title">Memory & Data</div>
+            <div class="mc-desc">Alignment rules, endianness, data directives, and symbol table construction — applied exercises.</div>
+            <div class="mc-count">4 questions • Applied</div>
+          </div>
+          <div class="module-card" data-color="teal" onclick="showPage('memviz')">
+            <div class="mc-icon">◈</div>
+            <div class="mc-title">Memory Visualizer</div>
+            <div class="mc-desc">Interactive 16-cell memory grid. Type data, see how it really lands in memory with validation.</div>
+            <div class="mc-count">Interactive Tool</div>
+          </div>
+          <div class="module-card" data-color="blue" onclick="showPage('symtable')">
+            <div class="mc-icon">◉</div>
+            <div class="mc-title">Symbol Table Lab</div>
+            <div class="mc-desc">Given assembly data definitions, compute the correct addresses yourself and verify in real time.</div>
+            <div class="mc-count">Interactive Lab</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ ISA PAGE ════════════ -->
+    <div class="page" id="page-isa">
+      <div class="page-header">
+        <h2>ISA & Architecture</h2>
+        <p>Deep reasoning questions on the MIPS Instruction Set Architecture. These test understanding, not memorization.</p>
+      </div>
+      <div class="page-body" id="isa-body"></div>
+    </div>
+
+    <!-- ════════════ ASSEMBLY PAGE ════════════ -->
+    <div class="page" id="page-asm">
+      <div class="page-header">
+        <h2>Assembly Language Fundamentals</h2>
+        <p>Understand the structure, components, and tools of MIPS assembly language.</p>
+      </div>
+      <div class="page-body" id="asm-body"></div>
+    </div>
+
+    <!-- ════════════ WRITE INSTRUCTIONS ════════════ -->
+    <div class="page" id="page-write">
+      <div class="page-header">
+        <h2>Write MIPS Instructions</h2>
+        <p>Real scenarios. You write the code. The system validates syntax AND logic — and explains every mistake.</p>
+      </div>
+      <div class="page-body" id="write-body"></div>
+    </div>
+
+    <!-- ════════════ MEMORY PAGE ════════════ -->
+    <div class="page" id="page-memory">
+      <div class="page-header">
+        <h2>Memory, Data & Alignment</h2>
+        <p>Applied exercises on defining data, alignment rules, endianness, and byte-level memory layout.</p>
+      </div>
+      <div class="page-body" id="memory-body"></div>
+    </div>
+
+    <!-- ════════════ SYSCALL PAGE ════════════ -->
+    <div class="page" id="page-syscall">
+      <div class="page-header">
+        <h2>System Calls</h2>
+        <p>Write the correct syscall sequences for real I/O scenarios.</p>
+      </div>
+      <div class="page-body" id="syscall-body"></div>
+    </div>
+
+    <!-- ════════════ MEMORY VISUALIZER ════════════ -->
+    <div class="page" id="page-memviz">
+      <div class="page-header">
+        <h2>Memory Visualizer</h2>
+        <p>Interactive memory grid. See exactly how your data definitions land in memory, byte by byte.</p>
+      </div>
+      <div class="page-body" id="memviz-body"></div>
+    </div>
+
+    <!-- ════════════ SYMBOL TABLE LAB ════════════ -->
+    <div class="page" id="page-symtable">
+      <div class="page-header">
+        <h2>Symbol Table Lab</h2>
+        <p>Given the data segment below, compute the correct address for each label. Click Check to validate.</p>
+      </div>
+      <div class="page-body" id="symtable-body"></div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+const state = {
+  answered: 0, correct: 0, streak: 0,
+  total: 24,
+};
+
+function updateStats(wasCorrect) {
+  state.answered++;
+  if (wasCorrect) { state.correct++; state.streak++; }
+  else state.streak = 0;
+  document.getElementById('stat-answered').textContent = state.answered;
+  document.getElementById('stat-correct').textContent = state.correct;
+  document.getElementById('stat-streak').textContent = state.streak;
+  const pct = Math.round((state.correct / state.total) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+}
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event && event.currentTarget && event.currentTarget.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    if (btn.getAttribute('onclick') && btn.getAttribute('onclick').includes("'" + id + "'"))
+      btn.classList.add('active');
+  });
+  // init pages lazily
+  const inits = { isa: initISA, asm: initASM, write: initWrite, memory: initMemory, syscall: initSyscall, memviz: initMemviz, symtable: initSymtable };
+  if (inits[id]) inits[id]();
+}
+
+// ═══════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════
+function toast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  setTimeout(() => t.className = '', 3000);
+}
+
+// ═══════════════════════════════════════════════
+// THEME
+// ═══════════════════════════════════════════════
+function toggleTheme() {
+  const body = document.body;
+  const isDark = body.getAttribute('data-theme') === 'dark';
+  body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('theme-icon').textContent = isDark ? '☽' : '☀';
+}
+
+// ═══════════════════════════════════════════════
+// QUESTION BUILDER
+// ═══════════════════════════════════════════════
+let qidCounter = 0;
+
+function buildMC(q) {
+  const id = 'q' + (++qidCounter);
+  const letters = ['A','B','C','D'];
+  const opts = q.options.map((o,i) => `
+    <div class="option" id="${id}-opt-${i}" onclick="selectOption('${id}',${i},${q.correct})">
+      <div class="option-letter">${letters[i]}</div>
+      <span>${o}</span>
+    </div>`).join('');
+  return `
+  <div class="q-card" id="${id}-card">
+    <div class="q-number">
+      <span class="tag ${q.tag||'tag-r'}">${q.tagLabel||'R-type'}</span>
+      <span style="color:var(--text2);font-size:12px">${q.label||'Conceptual'}</span>
+    </div>
+    <div class="q-text">${q.text}</div>
+    <div class="options">${opts}</div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="btn btn-secondary btn-sm" onclick="giveHint('${id}','${escQ(q.hint)}')">💡 Hint</button>
+      <div class="hints-remaining" id="${id}-hints">Hint available</div>
+    </div>
+    <div class="feedback-box" id="${id}-fb"></div>
+  </div>`;
+}
+
+function buildCode(q) {
+  const id = 'q' + (++qidCounter);
+  return `
+  <div class="q-card" id="${id}-card">
+    <div class="q-number">
+      <span class="tag ${q.tag||'tag-r'}">${q.tagLabel||'Code'}</span>
+      <span style="color:var(--text2);font-size:12px">${q.label||'Write Instructions'}</span>
+    </div>
+    ${q.scenario ? `<div class="scenario"><strong>Scenario:</strong> ${q.scenario}</div>` : ''}
+    <div class="q-text">${q.text}</div>
+    ${q.reference ? `<div class="code-block" style="margin-bottom:14px">${q.reference}</div>` : ''}
+    <textarea class="code-editor" id="${id}-input" placeholder="${q.placeholder||'# Write your MIPS code here...'}" rows="5"></textarea>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap">
+      <button class="btn btn-primary btn-sm" onclick="checkCode('${id}')">Check Answer</button>
+      <button class="btn btn-secondary btn-sm" onclick="giveHint('${id}','${escQ(q.hint)}')">💡 Hint</button>
+      <button class="btn btn-secondary btn-sm" onclick="showSolution('${id}','${escQ(q.solution)}')">Show Solution</button>
+    </div>
+    <div class="feedback-box" id="${id}-fb"></div>
+  </div>`;
+}
+
+function buildShort(q) {
+  const id = 'q' + (++qidCounter);
+  return `
+  <div class="q-card" id="${id}-card">
+    <div class="q-number">
+      <span class="tag ${q.tag||'tag-mem'}">${q.tagLabel||'Short Answer'}</span>
+      <span style="color:var(--text2);font-size:12px">${q.label||'Reasoning'}</span>
+    </div>
+    <div class="q-text">${q.text}</div>
+    <input type="text" class="ans-input" id="${id}-input" placeholder="${q.placeholder||'Your answer...'}" style="min-height:auto;height:42px">
+    <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap">
+      <button class="btn btn-primary btn-sm" onclick="checkShort('${id}','${escQ(JSON.stringify(q.keywords))}')">Check</button>
+      <button class="btn btn-secondary btn-sm" onclick="giveHint('${id}','${escQ(q.hint)}')">💡 Hint</button>
+    </div>
+    <div class="feedback-box" id="${id}-fb"></div>
+  </div>`;
+}
+
+function escQ(s) { return s.replace(/'/g,"&#39;").replace(/"/g,"&quot;"); }
+
+function selectOption(id, chosen, correct) {
+  const letters = ['A','B','C','D'];
+  for (let i = 0; i < 4; i++) {
+    const el = document.getElementById(id + '-opt-' + i);
+    if (!el) continue;
+    el.classList.remove('selected','correct','wrong','revealed');
+    el.style.pointerEvents = 'none';
+  }
+  const chosenEl = document.getElementById(id + '-opt-' + chosen);
+  const correctEl = document.getElementById(id + '-opt-' + correct);
+  const fb = document.getElementById(id + '-fb');
+  const wasCorrect = chosen === correct;
+  if (wasCorrect) {
+    chosenEl.classList.add('correct');
+    fb.className = 'feedback-box show correct';
+    fb.innerHTML = '<strong>✓ Correct!</strong> ' + (window['fb_' + id] || 'Well done — you understood the concept.');
+    toast('Correct!', 'success');
+  } else {
+    chosenEl.classList.add('wrong');
+    correctEl.classList.add('revealed');
+    fb.className = 'feedback-box show wrong';
+    fb.innerHTML = '<strong>✗ Incorrect.</strong> The correct answer is ' + letters[correct] + '. ' + (window['fb_' + id] || 'Review the concept and try again.');
+    toast('Wrong — see explanation below.', 'error');
+  }
+  updateStats(wasCorrect);
+}
+
+function giveHint(id, hint) {
+  const fb = document.getElementById(id + '-fb');
+  fb.className = 'feedback-box show hint';
+  fb.innerHTML = '<strong>💡 Hint:</strong> ' + decodeHtml(hint);
+  document.getElementById(id + '-hints') && (document.getElementById(id + '-hints').textContent = 'Hint used');
+}
+
+function showSolution(id, sol) {
+  const fb = document.getElementById(id + '-fb');
+  fb.className = 'feedback-box show info';
+  fb.innerHTML = '<strong>Solution:</strong><br><pre style="font-family:var(--mono);font-size:12px;margin-top:8px;white-space:pre-wrap">' + decodeHtml(sol) + '</pre>';
+}
+
+function checkCode(id) {
+  const val = (document.getElementById(id + '-input').value || '').trim().toLowerCase();
+  if (!val) { toast('Write something first!'); return; }
+  const expected = window['expected_' + id];
+  const fb = document.getElementById(id + '-fb');
+  if (!expected) { fb.className='feedback-box show info'; fb.innerHTML='<strong>Submitted.</strong> Check the solution for reference.'; return; }
+  const keywords = expected.keywords || [];
+  const forbidden = expected.forbidden || [];
+  let score = 0;
+  keywords.forEach(k => { if (val.includes(k.toLowerCase())) score++; });
+  const hasForbidden = forbidden.some(f => val.includes(f.toLowerCase()));
+  const pass = score >= (expected.minScore || keywords.length) && !hasForbidden;
+  const wasCorrect = pass;
+  document.getElementById(id + '-input').className = 'code-editor ' + (pass ? 'correct' : 'wrong');
+  if (pass) {
+    fb.className = 'feedback-box show correct';
+    fb.innerHTML = '<strong>✓ Correct!</strong> ' + (expected.correctMsg || 'Your solution is valid.');
+  } else {
+    fb.className = 'feedback-box show wrong';
+    let msg = '<strong>✗ Issues found:</strong><ul style="margin-top:8px;padding-left:18px">';
+    if (hasForbidden) msg += '<li>You used ' + forbidden.find(f => val.includes(f.toLowerCase())) + ' which is incorrect here.</li>';
+    const missing = keywords.filter(k => !val.includes(k.toLowerCase()));
+    if (missing.length) msg += '<li>Missing: <code>' + missing.slice(0,3).join('</code>, <code>') + '</code></li>';
+    msg += '</ul>' + (expected.wrongMsg || '');
+    fb.innerHTML = msg;
+  }
+  updateStats(wasCorrect);
+  toast(pass ? 'Looks good!' : 'Check the feedback below.', pass ? 'success' : 'error');
+}
+
+function checkShort(id, keywordsJson) {
+  const val = (document.getElementById(id + '-input').value || '').trim().toLowerCase();
+  if (!val) { toast('Write something first!'); return; }
+  const keywords = JSON.parse(decodeHtml(keywordsJson));
+  const pass = keywords.some(k => val.includes(k.toLowerCase()));
+  const fb = document.getElementById(id + '-fb');
+  const inp = document.getElementById(id + '-input');
+  inp.classList.remove('correct','wrong');
+  inp.classList.add(pass ? 'correct' : 'wrong');
+  if (pass) {
+    fb.className = 'feedback-box show correct';
+    fb.innerHTML = '<strong>✓ Good reasoning!</strong> ' + (window['sfb_' + id] || 'Correct concept identified.');
+  } else {
+    fb.className = 'feedback-box show wrong';
+    fb.innerHTML = '<strong>✗ Not quite.</strong> ' + (window['sfb_' + id] || 'Think deeper — what is the core reason?');
+  }
+  updateStats(pass);
+}
+
+function decodeHtml(s) {
+  const t = document.createElement('textarea');
+  t.innerHTML = s;
+  return t.value;
+}
+
+// ═══════════════════════════════════════════════
+// ISA QUESTIONS
+// ═══════════════════════════════════════════════
+let isaInited = false;
+function initISA() {
+  if (isaInited) return;
+  isaInited = true;
+  const body = document.getElementById('isa-body');
+  let html = `<div class="alert alert-info" style="margin-bottom:24px">These questions require reasoning about <strong>why</strong>, not just what. Read carefully before answering.</div>`;
+
+  // Q1
+  html += buildMC({
+    tag:'tag-r',tagLabel:'ISA',label:'Level 2',
+    text: 'A programmer writes <code>add $t0, $s0, $s1</code> in MIPS. At what level of the computer system hierarchy does this instruction actually execute, and what unit is responsible?',
+    options:[
+      'Level 5 — the compiler interprets it during compilation',
+      'Level 4 — the assembler executes it directly',
+      'Level 1 — the microarchitecture (datapath + control unit) decodes and executes the machine instruction',
+      'Level 3 — the OS kernel schedules the instruction'
+    ],
+    correct: 2,
+    hint: 'Assembly (Level 4) is translated INTO machine code. Machine code runs at Level 2. But actual execution happens one level lower.',
+  });
+  window['fb_q' + qidCounter] = 'The ISA (Level 2) defines the instruction. The assembler translates it to machine code. Then the <strong>microarchitecture (Level 1)</strong> — ALU, registers, control unit — physically executes it. The OS and compiler are never involved at runtime.';
+
+  // Q2
+  html += buildMC({
+    tag:'tag-r',tagLabel:'RISC',label:'Architecture',
+    text: 'MIPS is classified as a RISC architecture. Which of the following statements best describes a fundamental RISC design principle that <em>directly</em> influences the 32-bit fixed-width instruction format?',
+    options:[
+      'RISC processors have no floating-point unit and thus simpler instructions',
+      'Fixed-width instructions simplify hardware decoding — the fetch/decode stages always know exactly how many bits to read, enabling pipelining',
+      'RISC processors always run faster than CISC processors in all scenarios',
+      'Fixed-width instructions reduce the number of registers needed from 32 to 16'
+    ],
+    correct: 1,
+    hint: 'Think about WHY a hardware designer would choose fixed-width. What does it make easier in the CPU pipeline?',
+  });
+  window['fb_q' + qidCounter] = 'Fixed-width instructions (32 bits in MIPS) mean the <strong>IF/ID pipeline stages always fetch exactly 32 bits</strong>. There is no variable-length decoding overhead. This is a core RISC principle enabling efficient pipelining — not a limitation but a deliberate hardware simplification.';
+
+  // Q3
+  html += buildMC({
+    tag:'tag-r',tagLabel:'Registers',label:'$zero trick',
+    text: `Consider this MIPS instruction: <code>nor $t0, $s0, $zero</code><br><br>Why does this produce the bitwise NOT of $s0, and why can't you simply write <code>not $t0, $s0</code>?`,
+    options:[
+      'MIPS has a NOT instruction but it only works on floating-point registers',
+      'NOR(A, 0) = NOT(A OR 0) = NOT(A). MIPS has no dedicated NOT instruction — RISC architectures minimize opcode count by reusing existing instructions with $zero',
+      'NOT is an assembler pseudo-instruction that expands to ADD $t0, $s0, $zero',
+      '$zero contains all 1s (0xFFFFFFFF), so NOR with all-ones gives NOT'
+    ],
+    correct: 1,
+    hint: 'What is NOR mathematically? And what does OR-ing anything with 0 do?',
+  });
+  window['fb_q' + qidCounter] = '<code>NOR(A, B) = NOT(A OR B)</code>. When B=<code>$zero</code>=0, <code>A OR 0 = A</code>, so <code>NOR(A, 0) = NOT(A)</code>. MIPS deliberately omits a NOT instruction because it\'s redundant — a hallmark of RISC: <strong>minimal orthogonal instructions</strong> that compose.';
+
+  // Q4
+  html += buildMC({
+    tag:'tag-r',tagLabel:'Formats',label:'op field',
+    text: 'All R-type instructions share <code>op = 000000</code>. Given this, how does the CPU distinguish between <code>add</code>, <code>sub</code>, <code>and</code>, and <code>sll</code> — and what is the implication for the I-type design?',
+    options:[
+      'The CPU uses the rs field to distinguish R-type operations',
+      'R-type uses the 6-bit funct field (bits 5–0) for this. I-type cannot use funct because those 16 bits are occupied by the immediate constant — so the op field alone must identify I-type operations',
+      'The assembler inserts a special prefix byte before each instruction to identify it',
+      'R-type and I-type both use op=000000; the difference is the register count'
+    ],
+    correct: 1,
+    hint: 'Look at the R-type bit layout: op(6) rs(5) rt(5) rd(5) sa(5) funct(6). Now look at I-type — where is funct?',
+  });
+  window['fb_q' + qidCounter] = 'In R-type, bits 5–0 = <strong>funct</strong>. <code>add</code> funct=100000, <code>sub</code>=100010, <code>and</code>=100100. In I-type, bits 15–0 = <strong>immediate</strong> — there is no room for funct. Therefore <strong>op alone must uniquely identify I-type instructions</strong>. This is why addi has op=001000, lw=100011, etc.';
+
+  // Q5
+  html += buildMC({
+    tag:'tag-r',tagLabel:'Memory',label:'ISA',
+    text: 'MIPS uses a load/store architecture. What does this mean, and why does it matter for a RISC processor?',
+    options:[
+      'All arithmetic instructions can directly read from and write to memory addresses',
+      'Only lw/sw/lb/sb instructions access memory; all arithmetic works only on registers. This keeps the ALU simple — it always operates on values already in registers',
+      'Load/store means the stack grows downward and the heap grows upward',
+      'Load/store architecture means instructions are loaded from disk before execution'
+    ],
+    correct: 1,
+    hint: 'In x86 (CISC), you can do: ADD EAX, [memory_address]. Can you do the equivalent in MIPS with a single instruction?',
+  });
+  window['fb_q' + qidCounter] = 'In MIPS, you <strong>cannot</strong> write <code>add $t0, $s0, 0x10010000</code>. You must first <code>lw $t1, 0($s0)</code> then <code>add $t0, $s1, $t1</code>. This separation keeps the <strong>ALU simple</strong> (register operands only) and enables a clean 5-stage pipeline without memory-address calculation inside ALU instructions.';
+
+  // Q6
+  html += buildShort({
+    tag:'tag-r',tagLabel:'Reasoning',label:'$ra register',
+    text: 'When you call <code>jal myFunction</code>, register $ra is automatically loaded with PC+4. Explain precisely WHY PC+4 is saved (not PC or PC+8), and what would happen if <code>jr $ra</code> was replaced with <code>jr $zero</code> at the end of the function.',
+    placeholder: 'Explain the role of PC+4...',
+    hint: 'PC holds the address of jal itself. After jal executes, what should run next? What does $zero always contain?',
+    keywords: ['pc+4', 'return', 'next instruction', 'zero', 'infinite', 'address 0'],
+  });
+  window['sfb_q' + qidCounter] = 'PC+4 is the address of the instruction <strong>immediately after</strong> jal — that is where execution should resume after the function returns. PC itself is the jal address (already executing). If <code>jr $zero</code> were used, the CPU would jump to address 0x00000000 — the Reserved segment — causing a <strong>crash or infinite loop</strong> depending on what\'s mapped there. $zero is hardwired to 0 and cannot hold a return address.';
+
+  body.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════
+// ASSEMBLY QUESTIONS
+// ═══════════════════════════════════════════════
+let asmInited = false;
+function initASM() {
+  if (asmInited) return;
+  asmInited = true;
+  const body = document.getElementById('asm-body');
+  let html = `<div class="alert alert-warn" style="margin-bottom:24px">Assembly directives are NOT instructions — they do not execute. Make sure your answers reflect this distinction.</div>`;
+
+  // Q1
+  html += buildMC({
+    tag:'tag-mem',tagLabel:'Directives',label:'Non-executable',
+    text: 'A student writes the following and is confused why it "doesn\'t do anything":<br><br><code>.data<br>result: .word 0</code><br><br>Explain exactly what this line does versus what the student probably wanted.',
+    options:[
+      'The line defines a 32-bit variable named result initialized to 0 in the data segment. It allocates memory but does NOT execute anything — to use it, the student needs lw/sw in .text',
+      'The .word directive is broken — it should be .WORD with uppercase',
+      'This line tells the CPU to create a register named result',
+      'result: .word 0 is a pseudo-instruction that loads 0 into register $result'
+    ],
+    correct: 0,
+    hint: 'Directives are for the ASSEMBLER, not for the CPU. What does the assembler do with .word 0?',
+  });
+  window['fb_q' + qidCounter] = '<code>.word 0</code> tells the <strong>assembler</strong> to reserve 4 bytes in the static data segment and initialize them to 0. The CPU never "sees" this directive — it is processed at assembly time. To modify result at runtime you need: <code>la $t0, result</code> then <code>sw $s1, 0($t0)</code>.';
+
+  // Q2
+  html += buildMC({
+    tag:'tag-mem',tagLabel:'Segments',label:'Memory Layout',
+    text: 'Your MIPS program crashes when a function calls another function. You suspect the return address is being overwritten. Which register must you save, where must you save it, and what instructions do you use?',
+    options:[
+      'Save $ra to $t0 using: move $t0, $ra',
+      'Save $ra to the stack using: addiu $sp,$sp,-4 then sw $ra,0($sp) before the call; restore with lw $ra,0($sp) then addiu $sp,$sp,4 before jr $ra',
+      'Save $ra to the heap using malloc syscall',
+      'Use $s0 instead of $ra for return addresses to avoid this issue'
+    ],
+    correct: 1,
+    hint: 'jal overwrites $ra. If your function calls another function with jal, $ra is destroyed. Where do you store things temporarily in MIPS?',
+  });
+  window['fb_q' + qidCounter] = 'Each function call with <code>jal</code> overwrites <code>$ra</code>. If function A calls function B, B\'s <code>jal</code> overwrites A\'s return address. The solution: before calling B, push $ra to the <strong>stack</strong>: <code>addiu $sp,$sp,-4 / sw $ra,0($sp)</code>. After B returns: <code>lw $ra,0($sp) / addiu $sp,$sp,4</code>. The stack is the standard callee-save location.';
+
+  // Q3
+  html += buildMC({
+    tag:'tag-mem',tagLabel:'Labels',label:'Symbol Table',
+    text: `Which of the following statements about labels in MIPS assembly is INCORRECT?`,
+    options:[
+      'Labels can appear in both .data and .text segments',
+      'A label must be followed by a colon (:) and represents the address of the next memory location',
+      'Labels are stored in the symbol table by the assembler and replaced with actual addresses during assembly',
+      'Labels ARE instructions — the CPU executes them directly when encountered'
+    ],
+    correct: 3,
+    hint: 'Think about what executes. Assembler directives, labels, comments — do any of these become machine code?',
+  });
+  window['fb_q' + qidCounter] = 'Labels are <strong>not instructions</strong>. They are symbolic names for memory addresses, processed entirely by the assembler and stored in the symbol table. At runtime, the CPU sees only the encoded machine instructions at those addresses — labels have been replaced by numeric addresses. A label alone generates zero machine code.';
+
+  // Q4
+  html += buildShort({
+    tag:'tag-sys',tagLabel:'Tools',label:'Build Process',
+    text: `Describe the exact sequence: you write a MIPS source file. What happens step-by-step before the CPU can execute it? Name each tool and what it produces.`,
+    placeholder: 'Editor → ... → CPU executes',
+    hint: 'There are at least 3 steps. Think: what tool converts text to machine code? What links multiple object files together?',
+    keywords: ['assembler', 'object', 'linker', 'executable'],
+  });
+  window['sfb_q' + qidCounter] = 'Complete flow: <strong>Editor</strong> (creates .asm source file) → <strong>Assembler</strong> (translates to .obj object file containing machine code + symbol/relocation tables) → <strong>Linker</strong> (combines object files + link libraries into a single .exe executable with resolved addresses) → <strong>CPU executes</strong> the binary. In MARS, assembling and linking happen together as one step.';
+
+  // Q5
+  html += buildMC({
+    tag:'tag-mem',tagLabel:'Text Segment',label:'0x04000000',
+    text: `A MIPS program's .text segment starts at 0x04000000. Your first instruction is: <code>main: add $t0,$zero,$zero</code>. The second instruction is: <code>addi $t0,$t0,5</code>. What is the address of the second instruction, and why?`,
+    options:[
+      '0x04000001 — each instruction is 1 byte',
+      '0x04000002 — each instruction is 2 bytes (halfword)',
+      '0x04000004 — every MIPS instruction is exactly 32 bits = 4 bytes, so addresses increment by 4',
+      '0x04000008 — instructions are 64-bit in modern MIPS'
+    ],
+    correct: 2,
+    hint: 'All MIPS instructions are fixed-width. How many bytes is 32 bits? How do addresses increment?',
+  });
+  window['fb_q' + qidCounter] = 'MIPS uses <strong>32-bit fixed-width instructions</strong> = 4 bytes each. Starting at 0x04000000, the first instruction occupies bytes 0x04000000–0x04000003. The next instruction must start at <strong>0x04000004</strong>. This also means branch/jump offsets are word-aligned — the CPU always adds 4 between sequential instructions.';
+
+  body.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════
+// WRITE INSTRUCTIONS
+// ═══════════════════════════════════════════════
+let writeInited = false;
+function initWrite() {
+  if (writeInited) return;
+  writeInited = true;
+  const body = document.getElementById('write-body');
+  let html = `<div class="alert alert-warn" style="margin-bottom:24px">Syntax is checked automatically. Use standard MIPS syntax: <code>add $rd, $rs, $rt</code>. Comments after # are fine.</div>`;
+
+  // Q1
+  const q1id = 'q' + (++qidCounter);
+  html += `<div class="q-card" id="${q1id}-card">
+    <div class="q-number"><span class="tag tag-r">R-type</span><span style="color:var(--text2);font-size:12px">Scenario 1 — Arithmetic</span></div>
+    <div class="scenario"><strong>Scenario:</strong> You have variables: <code>a = $s0</code>, <code>b = $s1</code>, <code>c = $s2</code>. Compute: <code>result = (a + b) - c</code> and store in <code>$t0</code>.</div>
+    <div class="q-text">Write the minimum number of MIPS R-type instructions to compute <code>$t0 = ($s0 + $s1) - $s2</code>. You may use $t1 as temporary. No immediate constants allowed.</div>
+    <textarea class="code-editor" id="${q1id}-input" placeholder="add ..." rows="4"></textarea>
+    <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn btn-primary btn-sm" onclick="checkWriteQ1('${q1id}')">Check</button>
+      <button class="btn btn-secondary btn-sm" onclick="giveHint('${q1id}','First add $s0 and $s1 into a temp register. Then subtract $s2 from that temp.')">💡 Hint</button>
+      <button class="btn btn-secondary btn-sm" onclick="showSolution('${q1id}','add $t1, $s0, $s1   # t1 = a + b\\nsub $t0, $t1, $s2   # t0 = (a+b) - c')">Solution</button>
+    </div>
+    <div class="feedback-box" id="${q1id}-fb"></div>
+  </div>`;
+
+  // Q2
+  const q2id = 'q' + (++qidCounter);
+  html += `<div class="q-card" id="${q2id}-card">
+    <div class="q-number"><span class="tag tag-i">I-type</span><span style="color:var(--text2);font-size:12px">Scenario 2 — Memory Load</span></div>
+    <div class="scenario"><strong>Scenario:</strong> You have an array of integers. Base address is in <code>$s0</code>. Each element is 4 bytes (one word).</div>
+    <div class="q-text">Load <strong>array[3]</strong> (the 4th element, 0-indexed) into register <code>$t0</code>. What is the byte offset? Why?</div>
+    <textarea class="code-editor" id="${q2id}-input" placeholder="lw ..." rows="3"></textarea>
+    <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn btn-primary btn-sm" onclick="checkWriteQ2('${q2id}')">Check</button>
+      <button class="btn btn-secondary btn-sm" onclick="giveHint('${q2id}','Element i is at offset i × 4 bytes from the base. Element 3 = offset 3×4 = ?')">💡 Hint</button>
+      <button class="btn btn-secondary btn-sm" onclick="showSolution('${q2id}','lw $t0, 12($s0)   # array[3]: offset = 3×4 = 12 bytes')">Solution</button>
+    </div>
+    <div class="feedback-box" id="${q2id}-fb"></div>
+  </div>`;
+
+  // Q3
+  const q3id = 'q' + (++qidCounter);
+  html += `<div class="q-card" id="${q3id}-card">
+    <div class="q-number"><span class="tag tag-i">I-type</span><span style="color:var(--text2);font-size:12px">Scenario 3 — Branching</span></div>
+    <div class="scenario"><strong>Scenario:</strong> C code: <code>if (x == y) { z = 0; }</code> where x=$s0, y=$s1, z=$s2.</div>
+    <div class="q-text">Translate this C if-statement into MIPS assembly. Use a label <code>end_if</code> for the branch target. If condition is false, skip the body.</div>
+    <textarea class="code-editor" id="${q3id}-input" placeholder="# if (x == y) z = 0" rows="5"></textarea>
+    <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn btn-primary btn-sm" onclick="checkWriteQ3('${q3id}')">Check</button>
+      <button class="btn btn-secondary btn-sm" onclick="giveHint('${q3id}','Branch on NOT equal to SKIP the body. If x != y, jump to end_if. Otherwise fall through and execute z=0.')">💡 Hint</button>
+      <button class="btn btn-secondary btn-sm" onclick="showSolution('${q3id}','bne $s0, $s1, end_if   # if x != y, skip\\nadd $s2, $zero, $zero  # z = 0\\nend_if:')">Solution</button>
+    </div>
+    <div class="feedback-box" id="${q3id}-fb"></div>
+  </div>`;
+
+  // Q4
+  const q4id = 'q' + (++qidCounter);
+  html += `<div class="q-card" id="${q4id}-card">
+    <div class="q-number"><span class="tag tag-r">R-type + I-type</span><span style="color:var(--text2);font-size:12px">Scenario 4 — Loop</span></div>
+    <div class="scenario"><strong>Scenario:</strong> C code: <code>for (i=0; i&lt;10; i++) { sum += i; }</code> where i=$t0, sum=$s0.</div>
+    <div class="q-text">Write the complete MIPS loop. Initialize i=0 and sum=0 before the loop. Use labels <code>loop</code> and <code>done</code>.</div>
+    <textarea class="code-editor" id="${q4id}-input" placeholder="# initialize then loop..." rows="10"></textarea>
+    <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn btn-primary btn-sm" onclick="checkWriteQ4('${q4id}')">Check</button>
+      <button class="btn btn-secondary btn-sm" onclick="giveHint('${q4id}','Init: addi $t0,$zero,0 and add $s0,$zero,$zero. Loop: check i<10 with slti. If false, jump done. Otherwise add i to sum, increment i, jump back to loop.')">💡 Hint</button>
+      <button class="btn btn-secondary btn-sm" onclick="showSolution('${q4id}','addi $t0, $zero, 0    # i = 0\\nadd  $s0, $zero, $zero # sum = 0\\nloop:\\n  slti $t1, $t0, 10   # t1 = (i < 10)\\n  beq  $t1, $zero, done # if not, exit\\n  add  $s0, $s0, $t0  # sum += i\\n  addi $t0, $t0, 1    # i++\\n  j    loop\\ndone:')">Solution</button>
+    </div>
+    <div class="feedback-box" id="${q4id}-fb"></div>
+  </div>`;
+
+  // Q5 — 32-bit constant
+  const q5id = 'q' + (++qidCounter);
+  html += `<div class="q-card" id="${q5id}-card">
+    <div class="q-number"><span class="tag tag-i">I-type</span><span style="color:var(--text2);font-size:12px">Scenario 5 — 32-bit Constant</span></div>
+    <div class="scenario"><strong>Scenario:</strong> You need to load the value <code>0xDEAD0000</code> into register <code>$t0</code>.</div>
+    <div class="q-text">MIPS immediate fields are only 16 bits. You cannot load a 32-bit constant with a single instruction. Write the two-instruction sequence using <code>lui</code> and <code>ori</code> to load <code>0xDEAD0000</code> into <code>$t0</code>. Explain why ori is unnecessary in this specific case.</div>
+    <textarea class="code-editor" id="${q5id}-input" placeholder="lui ..." rows="4"></textarea>
+    <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn btn-primary btn-sm" onclick="checkWriteQ5('${q5id}')">Check</button>
+      <button class="btn btn-secondary btn-sm" onclick="giveHint('${q5id}','lui loads 16 bits into the UPPER half and sets lower 16 bits to 0. What is the lower 16 bits of 0xDEAD0000?')">💡 Hint</button>
+      <button class="btn btn-secondary btn-sm" onclick="showSolution('${q5id}','lui $t0, 0xDEAD      # $t0 = 0xDEAD0000\\n# ori NOT needed because lower 16 bits = 0x0000\\n# lui already sets lower bits to zero')">Solution</button>
+    </div>
+    <div class="feedback-box" id="${q5id}-fb"></div>
+  </div>`;
+
+  // Q6 — bit manipulation
+  const q6id = 'q' + (++qidCounter);
+  html += `<div class="q-card" id="${q6id}-card">
+    <div class="q-number"><span class="tag tag-r">Bit Ops</span><span style="color:var(--text2);font-size:12px">Scenario 6 — Bit Masking</span></div>
+    <div class="scenario"><strong>Scenario:</strong> <code>$s0</code> holds a 32-bit value. You need to extract bits [7:4] (bits 4 through 7) and store just those 4 bits (right-justified, bits [3:0] of result) in <code>$t0</code>.</div>
+    <div class="q-text">Write the two instructions needed: first shift right to bring bits 4-7 down to position 0-3, then AND to zero out everything above bit 3. Use only R-type and I-type instructions.</div>
+    <textarea class="code-editor" id="${q6id}-input" placeholder="srl ..." rows="4"></textarea>
+    <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn btn-primary btn-sm" onclick="checkWriteQ6('${q6id}')">Check</button>
+      <button class="btn btn-secondary btn-sm" onclick="giveHint('${q6id}','Step 1: srl $t0,$s0,4 (shift right 4 positions, bits[7:4] now at [3:0]). Step 2: andi $t0,$t0,0xF (AND with 0b1111 to keep only bottom 4 bits).')">💡 Hint</button>
+      <button class="btn btn-secondary btn-sm" onclick="showSolution('${q6id}','srl  $t0, $s0, 4    # shift right 4: bits[7:4] → bits[3:0]\\nandi $t0, $t0, 0xF # mask: keep only lowest 4 bits')">Solution</button>
+    </div>
+    <div class="feedback-box" id="${q6id}-fb"></div>
+  </div>`;
+
+  body.innerHTML = html;
+}
+
+function checkWriteQ1(id) {
+  const val = (document.getElementById(id+'-input').value||'').trim().toLowerCase();
+  const fb = document.getElementById(id+'-fb');
+  const hasAdd = val.includes('add') && val.includes('$s0') && val.includes('$s1');
+  const hasSub = val.includes('sub') && val.includes('$s2');
+  const pass = hasAdd && hasSub;
+  document.getElementById(id+'-input').className = 'code-editor ' + (pass?'correct':'wrong');
+  if(pass){fb.className='feedback-box show correct';fb.innerHTML='<strong>✓ Correct!</strong> Two instructions: add into temp, then sub. Minimal and clean.';}
+  else{fb.className='feedback-box show wrong';fb.innerHTML='<strong>✗</strong> You need both an <code>add</code> using $s0 and $s1, and a <code>sub</code> using $s2. Check register names.';}
+  updateStats(pass); toast(pass?'Correct!':'Check feedback.', pass?'success':'error');
+}
+function checkWriteQ2(id) {
+  const val = (document.getElementById(id+'-input').value||'').trim().toLowerCase();
+  const fb = document.getElementById(id+'-fb');
+  const pass = val.includes('lw') && val.includes('$t0') && val.includes('12') && val.includes('$s0');
+  document.getElementById(id+'-input').className = 'code-editor ' + (pass?'correct':'wrong');
+  if(pass){fb.className='feedback-box show correct';fb.innerHTML='<strong>✓ Correct!</strong> <code>lw $t0, 12($s0)</code> — offset 3×4=12 bytes.';}
+  else{fb.className='feedback-box show wrong';fb.innerHTML='<strong>✗</strong> Need <code>lw $t0, 12($s0)</code>. Offset = 3 × 4 bytes = <strong>12</strong>. Not 3, not 12 in wrong position.';}
+  updateStats(pass); toast(pass?'Correct!':'Check feedback.', pass?'success':'error');
+}
+function checkWriteQ3(id) {
+  const val = (document.getElementById(id+'-input').value||'').trim().toLowerCase();
+  const fb = document.getElementById(id+'-fb');
+  const hasBranch = (val.includes('bne')||val.includes('beq')) && val.includes('$s0') && val.includes('$s1');
+  const hasZero = val.includes('end_if') || val.includes('add') || val.includes('addi');
+  const pass = hasBranch && hasZero;
+  document.getElementById(id+'-input').className = 'code-editor ' + (pass?'correct':'wrong');
+  if(pass){fb.className='feedback-box show correct';fb.innerHTML='<strong>✓ Correct!</strong> Branch on ≠ to skip, fall-through sets z=0.';}
+  else{fb.className='feedback-box show wrong';fb.innerHTML='<strong>✗</strong> Need a branch instruction comparing $s0 and $s1, a label, and z=0 in the body. Did you use bne or beq correctly?';}
+  updateStats(pass); toast(pass?'Correct!':'Check feedback.', pass?'success':'error');
+}
+function checkWriteQ4(id) {
+  const val = (document.getElementById(id+'-input').value||'').trim().toLowerCase();
+  const fb = document.getElementById(id+'-fb');
+  const hasLoop = val.includes('loop') && val.includes('done');
+  const hasSlti = val.includes('slti') || (val.includes('beq')&&val.includes('10'));
+  const hasAdd = val.includes('add') && val.includes('$s0');
+  const hasInc = val.includes('addi') && val.includes('$t0') && val.includes('1');
+  const pass = hasLoop && (hasSlti||hasAdd) && hasInc;
+  document.getElementById(id+'-input').className = 'code-editor ' + (pass?'correct':'wrong');
+  if(pass){fb.className='feedback-box show correct';fb.innerHTML='<strong>✓ Loop looks correct!</strong> Labels, comparison, increment all present.';}
+  else{
+    let issues=[];
+    if(!hasLoop) issues.push('Missing loop:/done: labels');
+    if(!hasInc) issues.push('Missing i++ (addi $t0,$t0,1)');
+    if(!hasAdd) issues.push('Missing sum += i');
+    fb.className='feedback-box show wrong';fb.innerHTML='<strong>✗ Issues:</strong><ul style="padding-left:16px;margin-top:6px">'+issues.map(i=>'<li>'+i+'</li>').join('')+'</ul>';
+  }
+  updateStats(pass); toast(pass?'Correct!':'Check feedback.', pass?'success':'error');
+}
+function checkWriteQ5(id) {
+  const val = (document.getElementById(id+'-input').value||'').trim().toLowerCase();
+  const fb = document.getElementById(id+'-fb');
+  const hasLui = val.includes('lui') && (val.includes('0xdead')||val.includes('dead'));
+  const pass = hasLui;
+  document.getElementById(id+'-input').className = 'code-editor ' + (pass?'correct':'wrong');
+  if(pass){fb.className='feedback-box show correct';fb.innerHTML='<strong>✓ Correct!</strong> <code>lui $t0, 0xDEAD</code> loads upper 16 bits. Since lower 16 = 0x0000, ori is not needed — lui already zeroes the lower half.';}
+  else{fb.className='feedback-box show wrong';fb.innerHTML='<strong>✗</strong> Use <code>lui $t0, 0xDEAD</code>. lui loads a 16-bit value into bits [31:16].';}
+  updateStats(pass); toast(pass?'Correct!':'Check feedback.', pass?'success':'error');
+}
+function checkWriteQ6(id) {
+  const val = (document.getElementById(id+'-input').value||'').trim().toLowerCase();
+  const fb = document.getElementById(id+'-fb');
+  const hasSrl = val.includes('srl') && val.includes('4');
+  const hasAnd = (val.includes('andi')||val.includes('and')) && (val.includes('0xf')||val.includes('15'));
+  const pass = hasSrl && hasAnd;
+  document.getElementById(id+'-input').className = 'code-editor ' + (pass?'correct':'wrong');
+  if(pass){fb.className='feedback-box show correct';fb.innerHTML='<strong>✓ Correct!</strong> srl by 4 positions bits down, andi with 0xF isolates the 4 bits.';}
+  else{fb.className='feedback-box show wrong';fb.innerHTML='<strong>✗</strong> Need <code>srl</code> with shift of <strong>4</strong>, then <code>andi</code> with mask <strong>0xF</strong> (binary 1111).';}
+  updateStats(pass); toast(pass?'Correct!':'Check feedback.', pass?'success':'error');
+}
+
+// ═══════════════════════════════════════════════
+// MEMORY QUESTIONS
+// ═══════════════════════════════════════════════
+let memInited = false;
+function initMemory() {
+  if (memInited) return;
+  memInited = true;
+  const body = document.getElementById('memory-body');
+  let html = '';
+
+  html += buildMC({
+    tag:'tag-mem',tagLabel:'Alignment',label:'WORD',
+    text: `Given this data segment, what is the address of <code>val</code> and why?<br><br><code>.DATA<br>ch: .BYTE 'X'<br>val: .WORD 1000</code>`,
+    options:[
+      '0x10010001 — immediately after ch',
+      '0x10010004 — .WORD requires alignment to a multiple of 4; ch ends at 0x10010000, so 3 padding bytes are inserted',
+      '0x10010002 — .WORD is 2 bytes so only 1 padding byte is needed',
+      '0x10010000 — .WORD overwrites ch because alignment supersedes ordering'
+    ],
+    correct: 1,
+    hint: 'ch is at 0x10010000 (1 byte). Next free address is 0x10010001. But .WORD needs address divisible by 4. What is the next such address?',
+  });
+  window['fb_q' + qidCounter] = 'ch occupies 0x10010000 (1 byte). Next free = 0x10010001. But .WORD needs address % 4 = 0. Next valid: <strong>0x10010004</strong>. The assembler silently inserts <strong>3 padding bytes</strong> at 0x10010001–0x10010003. Without .ALIGN, the assembler handles this automatically for .WORD and .HALF.';
+
+  html += buildMC({
+    tag:'tag-mem',tagLabel:'Endianness',label:'Big Endian',
+    text: `You store <code>0xABCD1234</code> as a .WORD at address 0x10010000 in a Big Endian MIPS system. What byte is at address 0x10010002?`,
+    options:[
+      '0xAB — the most significant byte is always at the lowest address in Big Endian',
+      '0x12 — in Big Endian, the word is stored MSB first: AB CD 12 34, so address +2 = 0x12',
+      '0x34 — the least significant byte, because MIPS is Little Endian by default',
+      '0xCD — the second byte from the left'
+    ],
+    correct: 1,
+    hint: 'Big Endian: MSB at lowest address. Break 0xABCD1234 into 4 bytes. Address 0 = 0xAB, +1 = 0xCD, +2 = ?, +3 = ?',
+  });
+  window['fb_q' + qidCounter] = 'Big Endian stores bytes MSB-first: <br>+0: 0xAB | +1: 0xCD | <strong>+2: 0x12</strong> | +3: 0x34<br>So 0x10010002 contains <strong>0x12</strong>. In Little Endian it would be stored reversed: 34 12 CD AB, so +2 = 0xCD.';
+
+  html += buildShort({
+    tag:'tag-mem',tagLabel:'.ALIGN',label:'Directive',
+    text: `What is the difference between <code>.ALIGN 2</code> and <code>.ALIGN 3</code>? Give the byte boundary each enforces.`,
+    placeholder: '.ALIGN 2 aligns to ... bytes; .ALIGN 3 aligns to ...',
+    hint: '.ALIGN n forces the next address to be a multiple of 2^n. Calculate 2^2 and 2^3.',
+    keywords: ['4', '8', '2^2', '2^3'],
+  });
+  window['sfb_q' + qidCounter] = '<code>.ALIGN 2</code> = 2² = <strong>4-byte boundary</strong> (needed for .WORD). <code>.ALIGN 3</code> = 2³ = <strong>8-byte boundary</strong> (needed for .DOUBLE or double-word data). The assembler inserts padding bytes to reach the next valid address.';
+
+  html += buildMC({
+    tag:'tag-mem',tagLabel:'.SPACE',label:'Uninitialized',
+    text: `A student writes: <code>buffer: .SPACE 20</code>. Another writes: <code>buffer: .BYTE 0:20</code>. What is the practical difference?`,
+    options:[
+      'They are identical — both allocate 20 bytes of zeroed memory',
+      '.SPACE 20 allocates 20 uninitialized bytes (garbage values); .BYTE 0:20 allocates 20 bytes all initialized to zero. If your code reads the buffer before writing, behavior differs',
+      '.SPACE 20 allocates 20 words = 80 bytes; .BYTE 0:20 allocates 20 bytes',
+      '.BYTE 0:20 is invalid MIPS syntax'
+    ],
+    correct: 1,
+    hint: 'What does uninitialized mean in memory? What would you read from .SPACE before writing to it?',
+  });
+  window['fb_q' + qidCounter] = '<code>.SPACE</code> reserves bytes but does <strong>not initialize</strong> them — whatever was in memory remains (garbage). <code>.BYTE 0:20</code> explicitly sets all 20 bytes to 0. If your program reads buffer before writing to it, <code>.SPACE</code> could give unpredictable results. Always initialize if correctness depends on initial values.';
+
+  body.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════
+// SYSCALL
+// ═══════════════════════════════════════════════
+let sysInited = false;
+function initSyscall() {
+  if (sysInited) return;
+  sysInited = true;
+  const body = document.getElementById('syscall-body');
+  let html = `<div class="alert alert-info" style="margin-bottom:24px">System calls are the ONLY way a MIPS program communicates with the OS. The convention is rigid: $v0=service code, $a0/$a1=arguments.</div>`;
+
+  html += buildCode({
+    tag:'tag-sys',tagLabel:'Syscall',label:'Print + Exit',
+    scenario: 'You have: <code>msg: .asciiz "Grade: A"</code> in .data. Write the complete code sequence to print this string and then exit cleanly.',
+    text: 'Write the syscall sequence in .text. Use correct service numbers (Print String = 4, Exit = 10).',
+    placeholder: 'la $a0, msg\n...',
+    hint: 'Load message address into $a0 first. Then set $v0=4, syscall. Then $v0=10, syscall.',
+    solution: 'la  $a0, msg   # $a0 = address of string\nli  $v0, 4     # service 4 = print string\nsyscall\nli  $v0, 10    # service 10 = exit\nsyscall',
+  });
+  window['expected_q' + qidCounter] = {
+    keywords: ['la','$a0','msg','$v0','4','syscall','10'],
+    minScore: 5,
+    correctMsg: 'Perfect syscall sequence! la loads the address, $v0=4 prints, $v0=10 exits.',
+    wrongMsg: '<br>Common mistakes: forgetting la $a0, using wrong service number, or missing the exit syscall.',
+  };
+
+  html += buildCode({
+    tag:'tag-sys',tagLabel:'Syscall',label:'Read Integer',
+    scenario: 'You want to read an integer from the user and store it in $s0.',
+    text: 'Write the syscall to read an integer. Service 5 reads an integer and returns it in $v0. Then move the result to $s0.',
+    placeholder: '# read integer into $s0\n',
+    hint: 'Set $v0=5, syscall, then the integer is in $v0. Use move $s0, $v0 to copy it.',
+    solution: 'li   $v0, 5     # service 5 = read integer\nsyscall          # user types a number, stored in $v0\nmove $s0, $v0   # copy result to $s0',
+  });
+  window['expected_q' + qidCounter] = {
+    keywords: ['$v0','5','syscall','move','$s0'],
+    minScore: 4,
+    correctMsg: 'Correct! $v0=5 reads, result comes back in $v0, move copies it.',
+    wrongMsg: '<br>Remember: after syscall for read integer, result is in $v0 — use move to put it where you want.',
+  };
+
+  html += buildMC({
+    tag:'tag-sys',tagLabel:'Syscall',label:'Order matters',
+    text: `Why must you set <code>$v0</code> BEFORE issuing <code>syscall</code>, and what determines which arguments go in $a0 vs $a1?`,
+    options:[
+      '$v0 is read after syscall returns to know the result; $a0 always holds the integer argument',
+      'The syscall instruction reads $v0 to determine which OS service to invoke. $a0 holds the first argument (address or integer), $a1 the second — determined by the service definition in the calling convention',
+      'syscall reads $a0 to determine the service number; $v0 is for return values only',
+      'The order is arbitrary; the assembler reorders registers automatically'
+    ],
+    correct: 1,
+    hint: 'What does the OS need to know when syscall executes? Think about function calling conventions.',
+  });
+  window['fb_q' + qidCounter] = 'The <code>syscall</code> instruction immediately switches to OS mode. The OS reads <code>$v0</code> first to know which service (1=print int, 4=print string, 5=read int, 10=exit...). It then reads <code>$a0</code>, <code>$a1</code> as arguments per the service spec. Setting $v0 after syscall is too late — the OS has already acted.';
+
+  body.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════
+// MEMORY VISUALIZER
+// ═══════════════════════════════════════════════
+let memvizInited = false;
+function initMemviz() {
+  if (memvizInited) return;
+  memvizInited = true;
+  const body = document.getElementById('memviz-body');
+
+  const presets = [
+    { label: '.BYTE \'A\',\'B\',\'C\'', vals: ['41','42','43','','','','','','','','','','','','',''], types: ['var','var','var','','','','','','','','','','','','',''] },
+    { label: '.WORD 0x12345678', vals: ['12','34','56','78','','','','','','','','','','','',''], types: ['word','word','word','word','','','','','','','','','','','',''] },
+    { label: '.ASCIIZ "Hi"', vals: ['48','69','00','','','','','','','','','','','','',''], types: ['str','str','str','','','','','','','','','','','','',''] },
+  ];
+
+  let cells = Array(16).fill('');
+  let cellTypes = Array(16).fill('');
+
+  function renderGrid(startAddr = 0x10010000) {
+    const rows = [0,8];
+    let html = '<div class="mem-grid-wrap"><table class="mem-grid"><thead><tr><th>Address</th>';
+    for (let i = 0; i < 8; i++) html += `<th>+${i}</th>`;
+    html += '</tr></thead><tbody>';
+    rows.forEach(rowStart => {
+      const addr = '0x' + (startAddr + rowStart).toString(16).toUpperCase().padStart(8,'0');
+      html += `<tr><td class="mem-addr">${addr}</td>`;
+      for (let i = rowStart; i < rowStart + 8; i++) {
+        const type = cellTypes[i] || '';
+        const cls = type ? 'filled' : '';
+        html += `<td class="mem-cell ${cls}" id="mc-${i}">
+          <input type="text" maxlength="2" value="${cells[i]}" id="mci-${i}"
+            oninput="updateCell(${i}, this.value)"
+            placeholder="??" style="text-transform:uppercase">
+        </td>`;
+      }
+      html += '</tr>';
+    });
+    html += '</tbody></table></div>';
+    return html;
+  }
+
+  body.innerHTML = `
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><div><div class="card-title">Interactive 16-cell Memory Grid</div><div class="card-sub">Type hex values (e.g. 41 for 'A'). Use presets to see how data definitions lay out in memory.</div></div></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+      ${presets.map((p,i) => `<button class="btn btn-secondary btn-sm" onclick="loadPreset(${i})">${p.label}</button>`).join('')}
+      <button class="btn btn-secondary btn-sm" onclick="clearGrid()">Clear</button>
+    </div>
+    <div id="mem-grid-container"></div>
+    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-primary btn-sm" onclick="validateGrid()">Validate</button>
+      <input type="text" id="mv-addr" value="0x10010000" style="font-family:var(--mono);font-size:12px;padding:6px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text);outline:none;width:140px">
+    </div>
+    <div id="mem-feedback" style="margin-top:12px"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px">ASCII Quick Reference</div>
+      <div style="font-family:var(--mono);font-size:11px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;color:var(--text2)">
+        ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').slice(0,16).map((c,i) => 
+          `<div><span style="color:var(--teal)">${c}</span>=<span style="color:var(--accent)">${(65+i).toString(16).toUpperCase()}</span></div>`
+        ).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px">Data Size Reference</div>
+      <table style="width:100%;font-size:12px;border-collapse:collapse">
+        <tr><td style="padding:5px 8px;color:var(--text2)">Directive</td><td style="padding:5px 8px;font-family:var(--mono);color:var(--accent)">Bytes</td><td style="padding:5px 8px;color:var(--text2)">Align to</td></tr>
+        ${['.BYTE|1|any','.HALF|2|2','.WORD|4|4','.FLOAT|4|4','.DOUBLE|8|8'].map(r => {
+          const [d,b,a] = r.split('|');
+          return `<tr style="border-top:1px solid var(--border)"><td style="padding:5px 8px;font-family:var(--mono);color:var(--teal)">${d}</td><td style="padding:5px 8px;font-family:var(--mono);color:var(--amber)">${b}</td><td style="padding:5px 8px;font-family:var(--mono);color:var(--text2)">${a}</td></tr>`;
+        }).join('')}
+      </table>
+    </div>
+  </div>`;
+
+  window.cells = cells;
+  window.cellTypes = cellTypes;
+  window.presets_data = presets;
+  document.getElementById('mem-grid-container').innerHTML = renderGrid();
+
+  window.updateCell = function(i, v) {
+    cells[i] = v.replace(/[^0-9a-fA-F]/g,'').slice(0,2).toUpperCase();
+    cellTypes[i] = cells[i] ? 'user' : '';
+  };
+  window.loadPreset = function(pi) {
+    const p = presets_data[pi];
+    for (let i = 0; i < 16; i++) {
+      cells[i] = p.vals[i] || '';
+      cellTypes[i] = p.types[i] || '';
+    }
+    document.getElementById('mem-grid-container').innerHTML = renderGrid();
+    toast('Preset loaded: ' + p.label);
+  };
+  window.clearGrid = function() {
+    cells.fill(''); cellTypes.fill('');
+    document.getElementById('mem-grid-container').innerHTML = renderGrid();
+    document.getElementById('mem-feedback').innerHTML = '';
+  };
+  window.validateGrid = function() {
+    for (let i = 0; i < 16; i++) {
+      const inp = document.getElementById('mci-' + i);
+      if (!inp) continue;
+      const v = inp.value;
+      const cell = document.getElementById('mc-' + i);
+      cell.classList.remove('correct','wrong');
+      if (v && /^[0-9a-fA-F]{2}$/.test(v)) { cell.classList.add('correct'); }
+      else if (v) { cell.classList.add('wrong'); }
+    }
+    document.getElementById('mem-feedback').innerHTML = '<div class="feedback-box show info">Green = valid hex byte. Red = invalid. Empty = unallocated.</div>';
+  };
+}
+
+// ═══════════════════════════════════════════════
+// SYMBOL TABLE LAB
+// ═══════════════════════════════════════════════
+let symInited = false;
+function initSymtable() {
+  if (symInited) return;
+  symInited = true;
+  const body = document.getElementById('symtable-body');
+
+  const exercises = [
+    {
+      title: 'Exercise 1',
+      code: `.DATA\nflag:  .BYTE   1\nval:   .HALF   500\nnum:   .WORD   0xCAFE`,
+      labels: ['flag', 'val', 'num'],
+      answers: ['0x10010000', '0x10010002', '0x10010004'],
+      notes: ['1 byte at 0x10010000', '.HALF needs align-2: 0x10010001 → pad to 0x10010002', '.WORD needs align-4: 0x10010003 → pad to 0x10010004'],
+    },
+    {
+      title: 'Exercise 2',
+      code: `.DATA\nname:  .ASCIIZ "Hi"\ncount: .WORD   99\nrate:  .HALF   10`,
+      labels: ['name', 'count', 'rate'],
+      answers: ['0x10010000', '0x10010004', '0x10010008'],
+      notes: ['"Hi"+null = 3 bytes (0x10010000–0x10010002)', '.WORD align-4: pad 1 byte → 0x10010004', '.HALF align-2: 0x10010008 is already ÷2 → 0x10010008'],
+    },
+    {
+      title: 'Exercise 3 (with .ALIGN)',
+      code: `.DATA\nbyte1: .BYTE   0xFF\n.ALIGN 3\nbig:   .DOUBLE 3.14`,
+      labels: ['byte1', 'big'],
+      answers: ['0x10010000', '0x10010008'],
+      notes: ['byte1 at 0x10010000', '.ALIGN 3 = 2^3 = 8-byte boundary → next valid addr = 0x10010008'],
+    },
+  ];
+
+  let html = exercises.map((ex, ei) => {
+    const rows = ex.labels.map((lbl, i) => `
+      <tr>
+        <td>${lbl}</td>
+        <td><input class="sym-input" id="sym-${ei}-${i}" placeholder="0x????????"></td>
+        <td id="sym-note-${ei}-${i}" style="font-size:11px;color:var(--text3)"></td>
+      </tr>`).join('');
+    return `
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title" style="margin-bottom:16px">${ex.title}</div>
+      <div class="sym-section">
+        <div class="sym-code">
+          <div style="font-size:11px;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Assembly</div>
+          <div class="code-block">${ex.code.split('\n').map(l => {
+            const c = l.replace(/^(.+:)/,'<span class="lbl">$1</span>').replace(/\.(BYTE|HALF|WORD|ASCIIZ|ASCII|DOUBLE|ALIGN|DATA)/, '<span class="kw">.$1</span>').replace(/(0x[0-9a-fA-F]+)/, '<span class="num">$1</span>').replace(/"[^"]*"/, s=>`<span style="color:#a5d6ff">${s}</span>`);
+            return c;
+          }).join('<br>')}</div>
+        </div>
+        <div class="sym-table-panel">
+          <div style="font-size:11px;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Symbol Table</div>
+          <table>
+            <tr><th>Label</th><th>Address</th><th>Note</th></tr>
+            ${rows}
+          </table>
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button class="btn btn-primary btn-sm" onclick="checkSym(${ei})">Check</button>
+            <button class="btn btn-secondary btn-sm" onclick="showSymAnswers(${ei})">Show Answers</button>
+          </div>
+          <div id="sym-fb-${ei}" class="feedback-box" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  body.innerHTML = `<div class="alert alert-info" style="margin-bottom:24px">Data segment starts at <strong>0x10010000</strong>. Remember: .HALF aligns to 2, .WORD to 4, .DOUBLE to 8. Assembler inserts silent padding.</div>` + html;
+
+  window.checkSym = function(ei) {
+    const ex = exercises[ei];
+    let score = 0;
+    ex.labels.forEach((_, i) => {
+      const inp = document.getElementById(`sym-${ei}-${i}`);
+      const val = (inp.value||'').trim().toLowerCase();
+      const correct = ex.answers[i].toLowerCase();
+      inp.classList.remove('correct','wrong');
+      if (val === correct) { inp.classList.add('correct'); score++; document.getElementById(`sym-note-${ei}-${i}`).textContent = '✓ ' + ex.notes[i]; document.getElementById(`sym-note-${ei}-${i}`).style.color = 'var(--green)'; }
+      else { inp.classList.add('wrong'); document.getElementById(`sym-note-${ei}-${i}`).textContent = ex.notes[i]; document.getElementById(`sym-note-${ei}-${i}`).style.color = 'var(--amber)'; }
+    });
+    const fb = document.getElementById(`sym-fb-${ei}`);
+    const pass = score === ex.labels.length;
+    fb.className = 'feedback-box show ' + (pass ? 'correct' : 'wrong');
+    fb.innerHTML = pass ? `<strong>✓ All ${score}/${score} correct!</strong> Perfect symbol table.` : `<strong>${score}/${ex.labels.length} correct.</strong> Check highlighted rows — yellow cells show hints.`;
+    updateStats(pass);
+    toast(pass ? 'Perfect!' : `${score}/${ex.labels.length}`, pass ? 'success' : 'error');
+  };
+  window.showSymAnswers = function(ei) {
+    const ex = exercises[ei];
+    ex.labels.forEach((_, i) => {
+      const inp = document.getElementById(`sym-${ei}-${i}`);
+      inp.value = ex.answers[i];
+      inp.classList.add('correct');
+      document.getElementById(`sym-note-${ei}-${i}`).textContent = ex.notes[i];
+      document.getElementById(`sym-note-${ei}-${i}`).style.color = 'var(--accent)';
+    });
+  };
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  // nothing needed — lazy init
+});
+</script>
+</body>
+</html>
